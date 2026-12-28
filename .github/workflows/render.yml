@@ -1,4 +1,4 @@
-name: Render Phone Charger Video
+name: Render SIM Tower Video
 
 on:
   workflow_dispatch:
@@ -24,11 +24,11 @@ jobs:
 
       - name: Render video
         run: |
-          npm run render -- --start 0 --end 77 --workers 2 --output phone-charger.mp4
+          npm run render -- --start 0 --end 79.656 --workers 2 --output sim-tower-video.mp4
 
       - name: Upload video
         uses: actions/upload-artifact@v4
         with:
-          name: phone-charger-video
-          path: phone-charger.mp4
+          name: sim-tower-video
+          path: sim-tower-video.mp4
           if-no-files-found: error
