@@ -1,0 +1,207 @@
+(function (global) {
+  "use strict";
+
+  const T = { duration: 79.656 };
+
+  function initWorld3D(canvas) {
+    const THREE = global.THREE;
+    const C = global.CelStudio3D;
+    const ctx = C.createCelRenderer(canvas, {
+      fov: 48,
+      clearColor: 0x071629,
+      fogColor: 0x071629,
+      fogDensity: 0.012
+    });
+
+    const scene = ctx.scene;
+    const camera = ctx.camera;
+    const renderer = ctx.renderer;
+    const mat = ctx.makeToonMat;
+    const add = ctx.addCel;
+
+    camera.position.set(0, 0, 23);
+    camera.lookAt(0, 0, 0);
+    scene.background = new THREE.Color(0x071629);
+
+    const dark = mat(0x142c49);
+    const blue = mat(0x168bdb);
+    const cyan = mat(0x42e8ff);
+    const gold = mat(0xffc94a);
+    const white = mat(0xeaf5ff);
+    const green = mat(0x35d6a0);
+    const red = mat(0xff596b);
+
+    function box(parent,w,h,d,m,x,y,z) {
+      return add(parent,new THREE.BoxGeometry(w,h,d),m,{
+        pos:[x||0,y||0,z||0],edges:18
+      });
+    }
+
+    function cylinder(parent,r1,r2,h,m,x,y,z,rot) {
+      return add(parent,new THREE.CylinderGeometry(r1,r2,h,8),m,{
+        pos:[x||0,y||0,z||0],rot:rot||[0,0,0]
+      });
+    }
+
+    function sphere(parent,r,m,x,y,z) {
+      return add(parent,new THREE.SphereGeometry(r,12,10),m,{
+        pos:[x||0,y||0,z||0]
+      });
+    }
+
+    function signalArc(parent,r,m,x,y,z) {
+      const pts=[];
+      for(let i=0;i<=40;i++){
+        const a=Math.PI+i/40*Math.PI;
+        pts.push(new THREE.Vector3(
+          x+Math.cos(a)*r,y+Math.sin(a)*r,z
+        ));
+      }
+      const curve=new THREE.CatmullRomCurve3(pts);
+      const mesh=new THREE.Mesh(
+        new THREE.TubeGeometry(curve,48,0.045,6,false),m
+      );
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Deep night city background
+    box(scene,11,20,0.3,dark,0,0,-3);
+
+    // Distant city skyline
+    const buildings=[];
+    for(let i=0;i<11;i++){
+      const h=2.5+(i%4)*1.25;
+      const x=-5+i;
+      const b=box(scene,0.72,h,0.5,mat(i%2?0x193d60:0x20496c),x,-8+h/2,-1.8);
+      buildings.push(b);
+      for(let j=0;j<3;j++){
+        box(scene,0.10,0.13,0.04,gold,x-0.2+j*0.2,-8+h/2-0.35-j%2*0.4,-1.48);
+      }
+    }
+
+    // Tall cellular transmission tower
+    const tower=new THREE.Group();
+    scene.add(tower);
+    cylinder(tower,0.10,0.48,13,white,0,0,0);
+    cylinder(tower,0.05,0.05,2.4,cyan,0,6.9,0);
+    box(tower,3.0,0.12,0.12,blue,0,5.2,0);
+    box(tower,2.5,0.12,0.12,blue,0,3.4,0);
+    box(tower,2.0,0.12,0.12,blue,0,1.6,0);
+    for(let y=-5;y<6;y+=1.1){
+      box(tower,0.07,1.05,0.07,cyan,-0.38,y,0);
+      box(tower,0.07,1.05,0.07,cyan,0.38,y,0);
+    }
+
+    // Directional tower antennas
+    const antennas=[];
+    for(let i=0;i<3;i++){
+      const a=box(tower,0.34,1.65,0.18,white,-1.05+i*1.05,5.9,0.12);
+      antennas.push(a);
+      box(tower,0.22,0.16,0.22,cyan,-1.05+i*1.05,6.78,0.12);
+    }
+
+    // SIM card, golden contacts
+    const sim=new THREE.Group();
+    scene.add(sim);
+    box(sim,2.2,2.8,0.18,gold,-3.0,1.4,0.6);
+    box(sim,1.65,2.2,0.12,mat(0x176c9f),-3.0,1.4,0.72);
+    for(let i=0;i<3;i++){
+      for(let j=0;j<2;j++){
+        box(sim,0.43,0.55,0.05,gold,-3.43+j*0.86,1.95-i*0.62,0.82);
+      }
+    }
+
+    // Smartphone
+    const phone=new THREE.Group();
+    scene.add(phone);
+    box(phone,2.35,4.5,0.35,white,3.15,-4.4,0.5);
+    box(phone,2.05,4.05,0.08,mat(0x08223d),3.15,-4.4,0.72);
+    box(phone,1.65,2.2,0.05,blue,3.15,-4.35,0.79);
+    box(phone,0.65,0.07,0.05,cyan,3.15,-2.58,0.8);
+    sphere(phone,0.07,gold,3.15,-6.25,0.82);
+
+    // Glowing signal paths between SIM, tower and phone
+    const waves=[];
+    waves.push(signalArc(scene,1.1,cyan,-1.55,2.3,1.1));
+    waves.push(signalArc(scene,1.65,gold,-1.55,2.3,1.0));
+    waves.push(signalArc(scene,1.1,cyan,1.4,-2.1,1.0));
+    waves.push(signalArc(scene,1.65,gold,1.4,-2.1,0.9));
+
+    // Signal travelling particles
+    const particles=[];
+    for(let i=0;i<18;i++){
+      particles.push(sphere(scene,0.10,i%2?cyan:gold,0,0,1.4));
+    }
+
+    // Tower red warning lights
+    const towerLights=[];
+    for(let i=0;i<3;i++){
+      towerLights.push(sphere(tower,0.13,red,0,5.0-i*2.2,0.3));
+    }
+
+    const obstacles=[];
+
+    function update(t) {
+      const time=Math.max(0,t||0);
+      tower.rotation.y=Math.sin(time*0.3)*0.025;
+      sim.rotation.y=Math.sin(time*0.9)*0.12;
+      phone.rotation.y=Math.sin(time*0.7)*0.06;
+
+      const phase=(time*0.38)%1;
+      particles.forEach((p,i)=>{
+        const f=(phase+i/particles.length)%1;
+        const x=-3.0+6.15*f;
+        const y=1.4+Math.sin(f*Math.PI)*2.4-5.8*f;
+        p.position.set(x,y,1.35+Math.sin(time*3+i)*0.12);
+      });
+
+      towerLights.forEach((l,i)=>{
+        l.material.opacity=0.45+0.55*Math.abs(Math.sin(time*2+i));
+      });
+
+      renderer.render(scene,camera);
+    }
+
+    function updateHUD(t,helpers) {
+      if(!helpers||!helpers.el)return;
+      const el=helpers.el;
+      const primary=el("hud-pill-primary");
+      const secondary=el("hud-pill-secondary");
+      if(primary) primary.textContent=
+        t<10?"SIM IDENTITY":
+        t<25?"RADIO SIGNAL":
+        t<42?"TOWER NETWORK":
+        t<60?"CALL ROUTING":"TOWER HANDOVER";
+      if(secondary){
+        secondary.style.display="";
+        secondary.textContent=
+          t<10?"SUBSCRIBER ID":
+          t<25?"WIRELESS LINK":
+          t<42?"FIBER / MICROWAVE":
+          t<60?"NETWORK PATH":"SEAMLESS CONNECTION";
+      }
+      const q=el("engage-q-text");
+      if(q)q.textContent="HOW DOES YOUR PHONE FIND A TOWER?";
+    }
+
+    function getLeadFinWorldPos(){
+      return new THREE.Vector3(0,5.9,1.2);
+    }
+
+    return {
+      scene,camera,renderer,obstacles,
+      getState:function(t){return {time:t||0};},
+      update,updateHUD,
+      project:ctx.projectToScreen,
+      projectToScreen:ctx.projectToScreen,
+      getLeadFinWorldPos
+    };
+  }
+
+  if(typeof module!=="undefined"&&module.exports){
+    module.exports={T:T,CAM_KEYS:[],initWorld3D:initWorld3D};
+  }else{
+    global.initWorld3D=initWorld3D;
+  }
+})(typeof window!=="undefined"?window:globalThis);

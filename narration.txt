@@ -1,0 +1,17 @@
+Kabhi socha hai, bina taar ke tumhari awaaz hazaaron kilometer door kisi doosre phone tak kaise pahunchti hai? Iske peeche hai mobile network ki kamaal ki technology!
+
+Sabse pehle, tumhara SIM card network ko batata hai ki tum kaun ho aur tumhara connection kis company ka hai.
+
+Jab tum phone se call ya internet use karte ho, tumhara mobile radio waves ke zariye paas ke mobile tower se communicate karta hai.
+
+Tower in signals ko aage network ke system tak bhejta hai. Ye connection fiber optic cable ya microwave link se ho sakta hai.
+
+Network system tumhari call ko saamne wale insaan ke mobile network tak pahunchata hai.
+
+Jab tum ek jagah se doosri jagah travel karte ho, toh mobile network zarurat ke hisaab se tumhara connection ek tower se doosre tower par transfer karta hai. Ise handover kehte hain.
+
+Internet use karte waqt data chhote-chhote packets mein travel karta hai. Tower aur network system in packets ko tumhare phone tak pahunchate hain.
+
+Yaani tumhare haath mein chhota sa SIM card, mobile tower aur poora network milkar duniya ko connected rakhte hain!
+
+Ab samajh aaya mobile network ka magic?

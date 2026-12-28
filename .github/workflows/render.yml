@@ -1,0 +1,34 @@
+name: Render Phone Charger Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Render video
+        run: |
+          npm run render -- --start 0 --end 77 --workers 2 --output phone-charger.mp4
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-charger-video
+          path: phone-charger.mp4
+          if-no-files-found: error
