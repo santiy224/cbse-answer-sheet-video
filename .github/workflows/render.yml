@@ -1,4 +1,4 @@
-name: Render SIM Tower Video
+name: Render CBSE Answer Sheet Video
 
 on:
   workflow_dispatch:
@@ -24,11 +24,11 @@ jobs:
 
       - name: Render video
         run: |
-          npm run render -- --start 0 --end 79.656 --workers 2 --output sim-tower-video.mp4
+          npm run render -- --start 0 --end 80.232 --workers 2 --output cbse-answer-sheet-video.mp4
 
       - name: Upload video
         uses: actions/upload-artifact@v4
         with:
-          name: sim-tower-video
-          path: sim-tower-video.mp4
+          name: cbse-answer-sheet-video
+          path: cbse-answer-sheet-video.mp4
           if-no-files-found: error

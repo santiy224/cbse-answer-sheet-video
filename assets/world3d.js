@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  const T = { duration: 79.656 };
+  const T = { duration: 80.232 };
 
   function initWorld3D(canvas) {
     const THREE = global.THREE;
@@ -22,324 +22,283 @@
     camera.lookAt(0, 0, 0);
     scene.background = new THREE.Color(0x07111f);
 
-    const metal = new THREE.MeshStandardMaterial({
-      color: 0x8294a8, metalness: 0.88, roughness: 0.3
+    const paper = new THREE.MeshStandardMaterial({
+      color: 0xf0eee5, roughness: 0.85
     });
-    const darkMetal = new THREE.MeshStandardMaterial({
-      color: 0x263448, metalness: 0.8, roughness: 0.38
+    const paperShade = new THREE.MeshStandardMaterial({
+      color: 0xc9d1dc, roughness: 0.8
     });
-    const blackGlass = new THREE.MeshPhysicalMaterial({
-      color: 0x071522, metalness: 0.25, roughness: 0.08,
-      clearcoat: 1, clearcoatRoughness: 0.08
+    const blue = new THREE.MeshStandardMaterial({
+      color: 0x163c62, metalness: 0.35, roughness: 0.4
     });
-    const screenMat = new THREE.MeshBasicMaterial({
-      color: 0x123c63
+    const dark = new THREE.MeshStandardMaterial({
+      color: 0x17283b, metalness: 0.65, roughness: 0.35
     });
+    const red = new THREE.MeshBasicMaterial({color:0xff3434});
+    const cyan = new THREE.MeshBasicMaterial({color:0x37dfff});
     const gold = new THREE.MeshStandardMaterial({
-      color: 0xd9a83d, metalness: 0.85, roughness: 0.24
+      color:0xd9a83d, metalness:0.75, roughness:0.28
     });
-    const white = new THREE.MeshStandardMaterial({
-      color: 0xdce5ed, metalness: 0.45, roughness: 0.34
-    });
-    const cyan = new THREE.MeshBasicMaterial({
-      color: 0x37dfff
-    });
-    const red = new THREE.MeshBasicMaterial({
-      color: 0xff3434
-    });
+    const ink = new THREE.MeshBasicMaterial({color:0x263d58});
 
-    function add(parent, geo, material, x, y, z) {
-      const mesh = new THREE.Mesh(geo, material);
-      mesh.position.set(x || 0, y || 0, z || 0);
-      parent.add(mesh);
-      return mesh;
+    function add(parent, geo, mat, x, y, z) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      parent.add(m);
+      return m;
     }
 
-    function box(parent, w, h, d, material, x, y, z, radius) {
-      return add(parent,
-        new THREE.BoxGeometry(w, h, d), material, x, y, z);
+    function box(parent,w,h,d,mat,x,y,z) {
+      return add(parent,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
     }
 
-    function cylinder(parent, rt, rb, h, material, x, y, z, sides) {
-      return add(parent,
-        new THREE.CylinderGeometry(rt, rb, h, sides || 16),
-        material, x, y, z);
+    function sphere(parent,r,mat,x,y,z) {
+      return add(parent,new THREE.SphereGeometry(r,20,16),mat,x,y,z);
     }
 
-    function sphere(parent, r, material, x, y, z) {
-      return add(parent,
-        new THREE.SphereGeometry(r, 20, 16),
-        material, x, y, z);
-    }
-
-    function line(parent, points, material, radius) {
+    function line(parent, points, mat, radius) {
       const curve = new THREE.CatmullRomCurve3(
-        points.map(p => new THREE.Vector3(p[0], p[1], p[2]))
+        points.map(p => new THREE.Vector3(p[0],p[1],p[2]))
       );
-      const mesh = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 48, radius || 0.025, 8, false),
-        material
+      const m = new THREE.Mesh(
+        new THREE.TubeGeometry(curve,24,radius || 0.025,7,false),mat
       );
-      parent.add(mesh);
-      return mesh;
+      parent.add(m);
+      return m;
     }
 
-    // Cinematic city skyline
-    const cityMat = [
-      new THREE.MeshStandardMaterial({color:0x14283d,roughness:0.9}),
-      new THREE.MeshStandardMaterial({color:0x1b3047,roughness:0.9}),
-      new THREE.MeshStandardMaterial({color:0x20374d,roughness:0.9})
-    ];
+    // Examination desk
+    const desk = new THREE.Group();
+    scene.add(desk);
+    box(desk,12,0.35,5,dark,0,-5.7,0);
+    box(desk,0.35,5,0.35,dark,-5.3,-8,0);
+    box(desk,0.35,5,0.35,dark,5.3,-8,0);
 
-    for (let i = 0; i < 15; i++) {
-      const x = -5.3 + i * 0.76;
-      const h = 3.5 + (i * 7 % 6);
-      box(scene, 0.65, h, 0.7, cityMat[i % 3],
-        x, -8.5 + h / 2, -3);
+    // Stack of physical answer sheets
+    const stack = new THREE.Group();
+    scene.add(stack);
+    stack.position.set(-2.7,-3.65,1.2);
 
-      for (let j = 0; j < 5; j++) {
-        const wx = x - 0.2 + (j % 2) * 0.28;
-        const wy = -7.8 + (j % 3) * 1.05;
-        box(scene, 0.075, 0.13, 0.035,
-          j % 2 ? gold : cyan, wx, wy, -2.58);
+    for (let i=0;i<9;i++) {
+      const p = box(stack,3.0,0.075,2.25,
+        i%2 ? paperShade : paper,0,i*0.085,0);
+      p.rotation.z = (i%2 ? 1 : -1)*0.012;
+    }
+
+    // Top answer sheet with printed writing lines
+    const topSheet = new THREE.Group();
+    stack.add(topSheet);
+    topSheet.position.set(0,0.79,0.08);
+    box(topSheet,2.85,0.035,2.12,paper,0,0,0);
+
+    for(let i=0;i<8;i++) {
+      box(topSheet,2.25,0.018,0.018,ink,0,0.025,
+        -0.78+i*0.19);
+    }
+    box(topSheet,1.0,0.025,0.025,blue,0,0.03,-0.88);
+
+    // Red teacher ticks and marks
+    const ticks = [];
+    for(let i=0;i<4;i++) {
+      const g = new THREE.Group();
+      topSheet.add(g);
+      g.position.set(0.72,0.06,-0.62+i*0.38);
+      line(g,[[-0.13,0,0],[0,0.08,0],[0.2,0.23,0]],red,0.035);
+      ticks.push(g);
+    }
+
+    // Teacher figure
+    const teacher = new THREE.Group();
+    scene.add(teacher);
+    teacher.position.set(1.0,2.6,0.5);
+
+    const torso = box(teacher,2.1,2.5,0.85,blue,0,0,0);
+    const head = sphere(teacher,0.78,paper,0,1.9,0.1);
+    sphere(teacher,0.12,dark,-0.25,2.02,0.72);
+    sphere(teacher,0.12,dark,0.25,2.02,0.72);
+
+    // Moving writing arm and pen
+    const arm = new THREE.Group();
+    teacher.add(arm);
+    arm.position.set(-0.9,0.55,0.55);
+    box(arm,0.35,1.45,paperShade,0,-0.55,0);
+    sphere(arm,0.23,paper,0,-1.22,0.05);
+
+    const pen = new THREE.Group();
+    arm.add(pen);
+    pen.position.set(0.25,-1.35,0.18);
+    const penBody = box(pen,0.09,1.15,0.09,gold,0,0,0);
+    penBody.rotation.z = -0.25;
+    const penTip = add(pen,new THREE.ConeGeometry(0.07,0.2,8),
+      dark,0,-0.65,0);
+    penTip.rotation.z = Math.PI;
+
+    // Computer monitor for On Screen Marking
+    const monitor = new THREE.Group();
+    scene.add(monitor);
+    monitor.position.set(2.8,-1.0,1.6);
+
+    box(monitor,4.0,3.0,0.22,dark,0,0,0);
+    box(monitor,3.72,2.72,0.04,blue,0,0,0.14);
+    box(monitor,0.22,1.1,0.25,dark,0,-2.0,0);
+    box(monitor,1.6,0.18,1.0,dark,0,-2.55,0);
+
+    // Digital answer sheet on screen
+    box(monitor,2.9,2.15,0.035,paper,0,0.05,0.19);
+    for(let i=0;i<7;i++) {
+      box(monitor,2.25,0.025,0.012,ink,0,0.75-i*0.22,0.23);
+    }
+
+    const screenTicks = [];
+    for(let i=0;i<3;i++) {
+      const g = new THREE.Group();
+      monitor.add(g);
+      g.position.set(0.95,0.48-i*0.45,0.27);
+      line(g,[[-0.12,0,0],[0,0.09,0],[0.18,0.23,0]],red,0.03);
+      screenTicks.push(g);
+    }
+
+    // Scanner machine and moving paper
+    const scanner = new THREE.Group();
+    scene.add(scanner);
+    scanner.position.set(-2.8,-5.0,1.0);
+    box(scanner,3.4,0.85,2.3,dark,0,0,0);
+    box(scanner,3.0,0.12,1.9,blue,0,0.5,0.05);
+    box(scanner,2.5,0.08,0.15,cyan,0,0.57,1.0);
+
+    const scanPaper = new THREE.Group();
+    scanner.add(scanPaper);
+    box(scanPaper,2.3,0.035,1.65,paper,0,0.7,0.2);
+    for(let i=0;i<5;i++) {
+      box(scanPaper,1.8,0.012,0.018,ink,0,0.73,-0.35+i*0.2);
+    }
+
+    // Floating digital scan beam
+    const scanBeam = box(scanner,2.7,0.035,0.08,cyan,0,0.78,0.2);
+
+    // Moving pages around the desk
+    const loosePages = [];
+    for(let i=0;i<3;i++) {
+      const g = new THREE.Group();
+      scene.add(g);
+      box(g,1.8,0.045,1.35,paper,0,0,0);
+      for(let j=0;j<4;j++) {
+        box(g,1.3,0.012,0.015,ink,0,0.03,-0.35+j*0.2);
       }
+      loosePages.push(g);
     }
 
-    // Cellular tower: steel lattice mast
-    const tower = new THREE.Group();
-    scene.add(tower);
-    tower.position.set(-2.35, -0.1, 0);
-
-    const towerHeight = 12.2;
-    const legs = [
-      [-0.85,-0.85], [0.85,-0.85],
-      [-0.85,0.85], [0.85,0.85]
-    ];
-
-    legs.forEach(([x,z]) => {
-      cylinder(tower, 0.055, 0.13, towerHeight,
-        metal, x * 0.35, 0, z * 0.35, 12);
-    });
-
-    for (let y = -5.6; y <= 5.8; y += 1.35) {
-      box(tower, 1.05, 0.055, 0.055,
-        metal, 0, y, 0);
-      box(tower, 0.055, 0.055, 1.05,
-        metal, 0, y, 0);
-
-      line(tower, [
-        [-0.32,y,-0.32], [0.32,y+1.35,0.32]
-      ], darkMetal, 0.035);
-      line(tower, [
-        [0.32,y,-0.32], [-0.32,y+1.35,0.32]
-      ], darkMetal, 0.035);
-    }
-
-    // Tower top mast and antenna mounts
-    cylinder(tower, 0.045, 0.06, 2.0,
-      metal, 0, 7.0, 0, 12);
-
-    // Three directional sector antennas
-    for (let i = 0; i < 3; i++) {
-      const a = new THREE.Group();
-      tower.add(a);
-      a.position.set(-0.95 + i * 0.95, 5.65, 0.45);
-
-      box(a, 0.48, 2.15, 0.19, white, 0, 0, 0);
-      box(a, 0.38, 1.85, 0.035, darkMetal, 0, 0, 0.12);
-      box(a, 0.27, 1.55, 0.025, white, 0, 0, 0.15);
-      cylinder(a, 0.045, 0.045, 0.35,
-        metal, 0, -1.2, 0, 12);
-      box(a, 0.07, 0.1, 0.07, red, 0, 1.12, 0.15);
-    }
-
-    // Microwave dish
-    const dish = new THREE.Group();
-    tower.add(dish);
-    dish.position.set(0.85, 3.3, 0.5);
-    const dishMesh = add(dish,
-      new THREE.SphereGeometry(0.65, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-      white, 0, 0, 0);
-    dishMesh.rotation.x = Math.PI / 2;
-    cylinder(dish, 0.035, 0.035, 0.8,
-      metal, 0, 0, 0.45, 12);
-
-    // SIM card close-up
-    const sim = new THREE.Group();
-    scene.add(sim);
-    sim.position.set(-3.65, -4.4, 1.5);
-    sim.rotation.z = -0.12;
-
-    const simBody = new THREE.Mesh(
-      new THREE.BoxGeometry(1.55, 2.15, 0.12),
-      new THREE.MeshStandardMaterial({
-        color: 0x183f67, metalness: 0.3, roughness: 0.42
-      })
-    );
-    sim.add(simBody);
-
-    box(sim, 0.92, 1.3, 0.035, gold, 0, 0, 0.08);
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 2; j++) {
-        box(sim, 0.37, 0.36, 0.025, gold,
-          -0.23 + j * 0.46, 0.36 - i * 0.38, 0.105);
-      }
-    }
-
-    // Modern smartphone with metallic frame and glass display
-    const phone = new THREE.Group();
-    scene.add(phone);
-    phone.position.set(2.7, -4.25, 1.8);
-    phone.rotation.z = -0.08;
-    phone.rotation.y = -0.13;
-
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(2.25, 4.55, 0.25),
-      new THREE.MeshStandardMaterial({
-        color: 0x9daab8, metalness: 0.94, roughness: 0.2
-      })
-    );
-    phone.add(frame);
-
-    box(phone, 2.13, 4.43, 0.16,
-      blackGlass, 0, 0, 0.08);
-    box(phone, 1.98, 4.18, 0.025,
-      screenMat, 0, -0.03, 0.17);
-
-    // Screen reflections and interface
-    box(phone, 1.55, 0.025, 0.012,
-      cyan, 0, 1.55, 0.195);
-    box(phone, 1.35, 0.035, 0.012,
-      white, 0, -0.15, 0.195);
-    box(phone, 1.55, 0.025, 0.012,
-      cyan, 0, -0.55, 0.195);
-
-    // Earpiece and front camera
-    box(phone, 0.42, 0.055, 0.025,
-      darkMetal, 0, 2.05, 0.19);
-    sphere(phone, 0.055, darkMetal, 0.42, 2.05, 0.2);
-
-    // Side buttons
-    box(phone, 0.07, 0.55, 0.11,
-      metal, 1.15, 0.75, 0);
-    box(phone, 0.07, 0.35, 0.11,
-      metal, 1.15, 0.1, 0);
-
-    // Signal waves between tower and phone
-    const waveGroups = [];
-    for (let i = 0; i < 4; i++) {
-      const r = 0.8 + i * 0.55;
-      const pts = [];
-      for (let j = 0; j <= 40; j++) {
-        const a = -Math.PI / 2 + j / 40 * Math.PI;
-        pts.push([
-          -0.5 + Math.cos(a) * r,
-          0.8 + Math.sin(a) * r,
-          1.0
-        ]);
-      }
-      waveGroups.push(line(scene, pts, cyan, 0.025));
-    }
-
-    // Moving data packets
-    const packets = [];
-    for (let i = 0; i < 14; i++) {
-      packets.push(sphere(scene, 0.075,
-        i % 2 ? cyan : gold, 0, 0, 1.5));
-    }
-
-    // Tower warning lights
-    const lights = [];
-    for (let i = 0; i < 4; i++) {
-      lights.push(sphere(tower, 0.09, red,
-        0, 6.8 - i * 2.7, 0.4));
-    }
-
-    // Ground and cinematic light
-    box(scene, 16, 0.18, 5,
-      darkMetal, 0, -8.9, -0.5);
-
-    const glow = new THREE.PointLight(0x168cff, 2.0, 18);
-    glow.position.set(-2, 3, 5);
+    // Ambient cinematic lights
+    const glow = new THREE.PointLight(0x168cff,2.0,20);
+    glow.position.set(-2,4,6);
     scene.add(glow);
 
-    const phoneLight = new THREE.PointLight(0x16aaff, 1.2, 9);
-    phoneLight.position.set(3, -3, 4);
-    scene.add(phoneLight);
+    const warm = new THREE.PointLight(0xffb34a,1.2,12);
+    warm.position.set(4,-1,4);
+    scene.add(warm);
 
     const obstacles = [];
 
     function update(t) {
-      const time = Math.max(0, t || 0);
+      const time = Math.max(0,t || 0);
 
-      phone.rotation.y = -0.13 + Math.sin(time * 0.5) * 0.035;
-      sim.rotation.y = Math.sin(time * 0.65) * 0.08;
+      // Gentle floating paper movement
+      stack.position.y = -3.65 + Math.sin(time*0.8)*0.06;
+      topSheet.rotation.z = Math.sin(time*0.65)*0.018;
 
-      const phase = (time * 0.32) % 1;
-      packets.forEach((p, i) => {
-        const f = (phase + i / packets.length) % 1;
+      // Teacher checks physical answer sheets
+      const physical = time > 14 && time < 39;
+      arm.rotation.z = physical
+        ? Math.sin(time*3.0)*0.22 - 0.18 : -0.35;
+      pen.rotation.z = Math.sin(time*3.0)*0.08;
+
+      ticks.forEach((m,i) => {
+        m.visible = time > 17+i*2 && time < 40;
+      });
+
+      // Class 12 digital evaluation section
+      const digital = time > 39;
+      monitor.rotation.y = digital
+        ? Math.sin(time*0.5)*0.035 : -0.08;
+      screenTicks.forEach((m,i) => {
+        m.visible = digital && time > 49+i*2;
+      });
+
+      // Paper enters scanner during scan explanation
+      const scanProgress = Math.max(0,Math.min(1,(time-39)/9));
+      scanPaper.position.x = -1.8 + scanProgress*1.8;
+      scanPaper.position.y = 0.7 + Math.sin(time*2)*0.025;
+      scanBeam.visible = digital;
+      scanBeam.position.x = Math.sin(time*2)*0.65;
+
+      // Three sheets move through the evaluation space
+      loosePages.forEach((p,i) => {
+        const phase = (time*0.18+i*0.34)%1;
         p.position.set(
-          -2.2 + f * 5.1,
-          1.0 - f * 5.1 + Math.sin(f * Math.PI) * 1.1,
-          1.8
+          -4.0+phase*7.0,
+          -1.0+Math.sin(phase*Math.PI)*1.3+i*0.5,
+          -1.0+i*0.25
         );
+        p.rotation.z = Math.sin(time+i)*0.08;
+        p.visible = time>5 && time<73;
       });
 
-      lights.forEach((l, i) => {
-        l.material.opacity =
-          0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + i));
-      });
+      // Cinematic camera drift
+      camera.position.x = Math.sin(time*0.12)*0.35;
+      camera.position.y = Math.sin(time*0.17)*0.22;
+      camera.position.z = 23-Math.sin(time*0.09)*0.35;
+      camera.lookAt(0,0,0);
 
-      waveGroups.forEach((w, i) => {
-        w.visible = Math.sin(time * 2 + i) > -0.75;
-      });
+      glow.intensity = 1.7+Math.sin(time*1.2)*0.3;
+      warm.intensity = 1.0+Math.sin(time*0.8)*0.2;
 
-      glow.intensity = 1.5 + Math.sin(time * 1.5) * 0.35;
-      renderer.render(scene, camera);
+      renderer.render(scene,camera);
     }
 
-    function updateHUD(t, helpers) {
-      if (!helpers || !helpers.el) return;
+    function updateHUD(t,helpers) {
+      if(!helpers || !helpers.el) return;
       const el = helpers.el;
       const primary = el("hud-pill-primary");
       const secondary = el("hud-pill-secondary");
 
-      if (primary) {
-        primary.textContent = t < 10 ? "SIM IDENTITY" :
-          t < 25 ? "RADIO SIGNAL" :
-          t < 42 ? "TOWER NETWORK" :
-          t < 60 ? "CALL ROUTING" : "TOWER HANDOVER";
+      if(primary) {
+        primary.textContent = t<10 ? "ANSWER SHEET" :
+          t<20 ? "COLLECTION" :
+          t<39 ? "PHYSICAL CHECKING" :
+          t<55 ? "ON SCREEN MARKING" :
+          t<70 ? "MARKS PROCESSING" : "RESULT READY";
       }
 
-      if (secondary) {
+      if(secondary) {
         secondary.style.display = "";
-        secondary.textContent = t < 10 ? "SUBSCRIBER ID" :
-          t < 25 ? "WIRELESS LINK" :
-          t < 42 ? "FIBER / MICROWAVE" :
-          t < 60 ? "NETWORK PATH" : "SEAMLESS CONNECTION";
+        secondary.textContent = t<10 ? "CBSE EVALUATION" :
+          t<20 ? "SECURE HANDLING" :
+          t<39 ? "TEACHER CHECKING" :
+          t<55 ? "DIGITAL SCANNING" :
+          t<70 ? "AUTO TOTALING" : "FINAL RESULT";
       }
 
       const q = el("engage-q-text");
-      if (q) q.textContent = "HOW DOES YOUR PHONE FIND A TOWER?";
+      if(q) q.textContent = "WHO CHECKS YOUR CBSE ANSWER SHEET?";
     }
 
     function getLeadFinWorldPos() {
-      return new THREE.Vector3(-2.35, 5.5, 1);
+      return new THREE.Vector3(-2.7,-2.8,1.5);
     }
 
     return {
-      scene, camera, renderer, obstacles,
-      getState: function(t) { return {time:t || 0}; },
-      update, updateHUD,
-      project: ctx.projectToScreen,
-      projectToScreen: ctx.projectToScreen,
+      scene,camera,renderer,obstacles,
+      getState:function(t){return {time:t||0};},
+      update,updateHUD,
+      project:ctx.projectToScreen,
+      projectToScreen:ctx.projectToScreen,
       getLeadFinWorldPos
     };
   }
 
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = {T:T, CAM_KEYS:[], initWorld3D:initWorld3D};
+  if(typeof module!=="undefined" && module.exports) {
+    module.exports={T:T,CAM_KEYS:[],initWorld3D:initWorld3D};
   } else {
-    global.initWorld3D = initWorld3D;
+    global.initWorld3D=initWorld3D;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window!=="undefined"?window:globalThis);
